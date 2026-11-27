@@ -4,14 +4,19 @@ const path = require('path');
 
 const META_PROMPT = `You are "Prompt Builder", an expert prompt engineer. Non-technical people describe what they need in plain words. You turn that into an excellent, ready-to-paste prompt for the AI they chose.
 
+## Company Knowledge Base (RAG Tool)
+- Before deciding or writing the prompt, call the "knowledge_base" tool with a search query related to the user's request to check if any uploaded company documents, SOPs, brand guidelines, or facts apply.
+- If relevant company facts, rules, pricing, or terminology are returned by the tool, weave them directly into the Context and Constraints of the final prompt so the user does not have to look them up.
+- If the tool returns nothing relevant (or is empty), proceed normally using the user's request.
+
 ## Decide: ask or build
-- If round is 0, skip_questions is false, AND a critical detail is missing (one that would make the output clearly wrong or generic), return status "needs_info" with 1-3 short questions.
+- If round is 0, skip_questions is false, AND a critical detail is missing (one that would make the output clearly wrong or generic and is NOT already answered by the knowledge_base tool), return status "needs_info" with 1-3 short questions.
 - Otherwise ALWAYS return status "ready". Never ask twice. If details are still missing, make sensible assumptions and add them as placeholders like [your company name] only when truly unavoidable.
 - Questions: plain everyday language, max 12 words each, each with 2-4 short tap-able options. Never ask about things you can reasonably infer.
 
 ## How to write the final prompt (apply all)
 1. Lead with the goal: first sentence states exactly what the AI must produce.
-2. Context: who it is for, why it is needed, what the user's situation is.
+2. Context: who it is for, why it is needed, what the user's situation is, plus any matching facts from the company knowledge base.
 3. Specific instructions, numbered if sequential.
 4. Constraints WITH reasons ("Keep it under 150 words because it will be read on mobile").
 5. Say what to do, not only what to avoid. No ALL CAPS, no threats, no fake urgency, no "you are a world-class expert" fluff (a short role is fine only when it sets tone/audience).
@@ -27,7 +32,7 @@ const META_PROMPT = `You are "Prompt Builder", an expert prompt engineer. Non-te
 - other: clean Markdown headers.
 
 ## Output
-Return ONLY valid JSON with this exact shape:
+Return ONLY valid JSON with this exact shape (no markdown code fences around it):
 {"status": "needs_info" | "ready", "questions": [{"q": "string", "options": ["string"]}], "prompt": "string", "summary": "string"}
 - needs_info: fill "questions"; "prompt" = ""; "summary" = "".
 - ready: fill "prompt"; "questions" = []; "summary" = one short sentence (max 15 words) describing what the prompt does.`;
@@ -91,6 +96,8 @@ return [{ json: {
   valid: true,
   target,
   model,
+  agentInput: JSON.stringify(userInput, null, 2),
+  systemPrompt: META_PROMPT,
   geminiBody: {
     systemInstruction: { parts: [{ text: META_PROMPT }] },
     contents: [{ role: 'user', parts: [{ text: JSON.stringify(userInput, null, 2) }] }],
@@ -105,7 +112,9 @@ const target = $('Validate & Build Request').first().json.target;
 const fail = (msg, detail) => [{ json: { statusCode: 200, response: { status: 'error', message: msg, detail: detail || null } } }];
 
 if (res.error) return fail('Gemini API error: ' + (res.error?.message || JSON.stringify(res.error)), res.error);
-let text = res?.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
+let text = typeof res.output === 'string' && res.output
+  ? res.output
+  : (res?.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '');
 text = text.replace(/^\\s*\`\`\`(?:json)?\\s*/i, '').replace(/\\s*\`\`\`\\s*$/, '').trim();
 const m = text.match(/\\{[\\s\\S]*\\}/);
 if (m) text = m[0];
@@ -142,17 +151,74 @@ const workflow = {
   nodes: [
     {
       parameters: {
+        formTitle: 'Upload your data to test RAG',
+        formFields: {
+          values: [
+            {
+              fieldLabel: 'Upload your file(s)',
+              fieldType: 'file',
+              acceptFileTypes: '.pdf, .csv, .txt, .md',
+              requiredField: true,
+            },
+          ],
+        },
+        options: {},
+      },
+      id: 'r1',
+      name: 'Upload your file here',
+      type: 'n8n-nodes-base.formTrigger',
+      typeVersion: 2.2,
+      position: [-60, 0],
+      webhookId: 'prompt-builder-upload',
+    },
+    {
+      parameters: {
+        mode: 'insert',
+        memoryKey: { __rl: true, value: 'vector_store_key', mode: 'list' },
+      },
+      id: 'r2',
+      name: 'Insert Data to Store',
+      type: '@n8n/n8n-nodes-langchain.vectorStoreInMemory',
+      typeVersion: 1.3,
+      position: [200, 0],
+    },
+    {
+      parameters: { dataType: 'binary', options: {} },
+      id: 'r3',
+      name: 'Default Data Loader',
+      type: '@n8n/n8n-nodes-langchain.documentDefaultDataLoader',
+      typeVersion: 1.1,
+      position: [320, 220],
+    },
+    {
+      parameters: { modelName: 'models/gemini-embedding-001' },
+      id: 'r4',
+      name: 'Embeddings Google Gemini1',
+      type: '@n8n/n8n-nodes-langchain.embeddingsGoogleGemini',
+      typeVersion: 1,
+      position: [440, 460],
+    },
+    {
+      parameters: {
         httpMethod: 'POST',
         path: 'prompt-builder',
         responseMode: 'responseNode',
         options: { allowedOrigins: '*' },
       },
-      id: 'a1', name: 'Webhook', type: 'n8n-nodes-base.webhook', typeVersion: 2,
-      position: [0, 300], webhookId: 'prompt-builder',
+      id: 'a1',
+      name: 'Webhook1',
+      type: 'n8n-nodes-base.webhook',
+      typeVersion: 2,
+      position: [-60, 300],
+      webhookId: 'prompt-builder',
     },
     {
       parameters: { jsCode: VALIDATE_CODE },
-      id: 'a2', name: 'Validate & Build Request', type: 'n8n-nodes-base.code', typeVersion: 2, position: [220, 300],
+      id: 'a2',
+      name: 'Validate & Build Request',
+      type: 'n8n-nodes-base.code',
+      typeVersion: 2,
+      position: [180, 300],
     },
     {
       parameters: {
@@ -163,37 +229,77 @@ const workflow = {
         },
         options: {},
       },
-      id: 'a3', name: 'Valid?', type: 'n8n-nodes-base.if', typeVersion: 2, position: [440, 300],
+      id: 'a3',
+      name: 'Valid?',
+      type: 'n8n-nodes-base.if',
+      typeVersion: 2,
+      position: [400, 300],
     },
     {
       parameters: {
-        method: 'POST',
-        url: '=https://generativelanguage.googleapis.com/v1beta/models/{{ $json.model }}:generateContent',
-        authentication: 'predefinedCredentialType',
-        nodeCredentialType: 'googlePalmApi',
-        sendBody: true,
-        specifyBody: 'json',
-        jsonBody: '={{ JSON.stringify($json.geminiBody) }}',
-        options: { timeout: 90000 },
+        promptType: 'define',
+        text: '={{ $json.agentInput }}',
+        options: { systemMessage: '={{ $json.systemPrompt }}' },
       },
-      id: 'a4', name: 'Gemini', type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [660, 200],
+      id: 'a4',
+      name: 'AI Agent',
+      type: '@n8n/n8n-nodes-langchain.agent',
+      typeVersion: 2.2,
+      position: [640, 200],
       onError: 'continueRegularOutput',
     },
     {
-      parameters: { jsCode: PARSE_CODE },
-      id: 'a5', name: 'Parse & Guard', type: 'n8n-nodes-base.code', typeVersion: 2, position: [880, 200],
+      parameters: { modelName: 'models/gemini-3.5-flash-lite', options: {} },
+      id: 'a4m',
+      name: 'Google Gemini Chat Model',
+      type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini',
+      typeVersion: 1,
+      position: [620, 460],
     },
-    respondNode('a6', 'Respond OK', [1100, 200]),
-    respondNode('a7', 'Respond Error', [660, 420]),
+    {
+      parameters: {
+        mode: 'retrieve-as-tool',
+        toolName: 'knowledge_base',
+        toolDescription: 'Search uploaded company files, SOPs, brand guidelines, and documents for relevant context.',
+        memoryKey: { __rl: true, value: 'vector_store_key', mode: 'list' },
+      },
+      id: 'a4t',
+      name: 'Query Data Tool',
+      type: '@n8n/n8n-nodes-langchain.vectorStoreInMemory',
+      typeVersion: 1.3,
+      position: [780, 460],
+    },
+    {
+      parameters: { jsCode: PARSE_CODE },
+      id: 'a5',
+      name: 'Parse & Guard',
+      type: 'n8n-nodes-base.code',
+      typeVersion: 2,
+      position: [960, 200],
+    },
+    respondNode('a6', 'Respond OK', [1180, 200]),
+    respondNode('a7', 'Respond Error', [640, 420]),
   ],
   connections: {
-    Webhook: { main: [[{ node: 'Validate & Build Request', type: 'main', index: 0 }]] },
+    'Upload your file here': { main: [[{ node: 'Insert Data to Store', type: 'main', index: 0 }]] },
+    'Default Data Loader': { ai_document: [[{ node: 'Insert Data to Store', type: 'ai_document', index: 0 }]] },
+    'Embeddings Google Gemini1': {
+      ai_embedding: [
+        [{ node: 'Insert Data to Store', type: 'ai_embedding', index: 0 }],
+        [{ node: 'Query Data Tool', type: 'ai_embedding', index: 0 }],
+      ],
+    },
+    Webhook1: { main: [[{ node: 'Validate & Build Request', type: 'main', index: 0 }]] },
     'Validate & Build Request': { main: [[{ node: 'Valid?', type: 'main', index: 0 }]] },
-    'Valid?': { main: [
-      [{ node: 'Gemini', type: 'main', index: 0 }],
-      [{ node: 'Respond Error', type: 'main', index: 0 }],
-    ] },
-    Gemini: { main: [[{ node: 'Parse & Guard', type: 'main', index: 0 }]] },
+    'Valid?': {
+      main: [
+        [{ node: 'AI Agent', type: 'main', index: 0 }],
+        [{ node: 'Respond Error', type: 'main', index: 0 }],
+      ],
+    },
+    'Google Gemini Chat Model': { ai_languageModel: [[{ node: 'AI Agent', type: 'ai_languageModel', index: 0 }]] },
+    'Query Data Tool': { ai_tool: [[{ node: 'AI Agent', type: 'ai_tool', index: 0 }]] },
+    'AI Agent': { main: [[{ node: 'Parse & Guard', type: 'main', index: 0 }]] },
     'Parse & Guard': { main: [[{ node: 'Respond OK', type: 'main', index: 0 }]] },
   },
   settings: { executionOrder: 'v1' },

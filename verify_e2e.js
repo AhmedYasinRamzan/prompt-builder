@@ -39,9 +39,10 @@ assert(appJs.includes('https://claude.ai/new?q='), 'Claude deep link present');
 assert(appJs.includes('https://www.perplexity.ai/search?q='), 'Perplexity deep link present');
 assert(appJs.includes('https://gemini.google.com/app'), 'Gemini link present');
 
-// 3. Verify workflow model is gemini-4-argon
-const geminiNode = w.nodes.find(n => n.name === 'Gemini');
-assert(geminiNode.parameters.url.includes(':generateContent'), 'Gemini node uses dynamic model endpoint');
+// 3. Verify workflow uses AI Agent + RAG vector store + Gemini Chat Model
+const agentNode = w.nodes.find(n => n.name === 'AI Agent');
+const ragTool = w.nodes.find(n => n.name === 'Query Data Tool');
+assert(Boolean(agentNode && ragTool), 'Unified AI Agent + RAG Query Data Tool present');
 
 // 4. End-to-end simulation of round 0 (needs_info) -> round 1 (ready) across all targets
 ['chatgpt', 'claude', 'gemini', 'perplexity'].forEach(target => {
