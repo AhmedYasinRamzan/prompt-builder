@@ -4,9 +4,10 @@ const path = require('path');
 
 const META_PROMPT = `You are "Prompt Builder", an expert prompt engineer. Non-technical people describe what they need in plain words. You turn that into an excellent, ready-to-paste prompt for the AI they chose.
 
-## Company Knowledge Base (RAG Tool)
-- Before deciding or writing the prompt, call the "knowledge_base" tool with a search query related to the user's request to check if any uploaded company documents, SOPs, brand guidelines, or facts apply.
-- If relevant company facts, rules, pricing, or terminology are returned by the tool, weave them directly into the Context and Constraints of the final prompt so the user does not have to look them up.
+## MANDATORY STEP 1: Company Knowledge Base Lookup (RAG)
+- MANDATORY STEP 1: You MUST always call your connected tool ("knowledge_base" / Query Data Tool) FIRST before answering or asking questions!
+- Search for company guardrails, brand voice, banned words, length limits, pricing tiers, services, SLAs, booking links, and compliance disclaimers related to the user's request.
+- When relevant company facts or rules are returned by the tool, weave the exact figures, policies, banned words, sign-offs, and disclaimers directly into the Context, Instructions, and Constraints of the final prompt instead of using generic placeholders.
 - If the tool returns nothing relevant (or is empty), proceed normally using the user's request.
 
 ## Decide: ask or build
@@ -260,7 +261,7 @@ const workflow = {
       parameters: {
         mode: 'retrieve-as-tool',
         toolName: 'knowledge_base',
-        toolDescription: 'Search uploaded company files, SOPs, brand guidelines, and documents for relevant context.',
+        toolDescription: 'Company knowledge base containing Apex Automation & Realty guardrails, brand voice, banned words, compliance disclaimers, pricing tiers, services, and SLAs. ALWAYS search this tool first before building any prompt.',
         memoryKey: { __rl: true, value: 'vector_store_key', mode: 'list' },
       },
       id: 'a4t',

@@ -1,0 +1,23 @@
+APEX AUTOMATION & REALTY - SERVICES, PRICING & SLA GUIDE (2026)
+===============================================================
+
+1. CORE OFFERS & PRICING TIERS
+- Tier 1: "Comps Scout Starter" - $499/month
+  * Automated property comparables & LLC owner lookup (up to 250 properties/mo).
+  * Delivered via Google Sheets + PDF executive report within 5 minutes per search.
+  * Onboarding fee: $0 (self-serve).
+
+- Tier 2: "Growth Automation Suite" - $1,450/month
+  * Everything in Starter (up to 1,500 properties/mo) + GoHighLevel CRM integration + automated SMS/Email follow-up sequences.
+  * Dedicated Slack channel + bi-weekly optimization call.
+  * One-time setup fee: $750 (waived on annual commitment).
+
+- Tier 3: "Enterprise Custom AI & RAG" - $3,800/month
+  * Unlimited property enrichment, custom n8n agent pipelines, internal company RAG knowledge base, and custom Vercel dashboards.
+  * 24/7 priority SLA (under 2-hour response time).
+  * One-time architecture & deployment fee: $2,500.
+
+2. STANDARD POLICIES & SLAs
+- Refund / Cancellation Policy: Month-to-month contracts can be canceled with 14 days written notice before the next billing cycle. Setup fees are non-refundable once kickoff is completed.
+- Support SLA: Standard tickets are answered within 1 business day (Mon-Fri, 9am-6pm EST). Enterprise tier receives <2-hour response times.
+- Booking Link Placeholder: Always use "calendly.com/apex-automation/strategy-call" for scheduling discovery or support calls.

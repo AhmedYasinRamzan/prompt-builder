@@ -1,0 +1,20 @@
+APEX AUTOMATION & REALTY - COMPANY GUARDRAILS & BRAND PLAYBOOK
+==============================================================
+
+1. COMPANY IDENTITY
+- Company Name: Apex Automation & Realty ("Apex")
+- Tagline: "Precision Property Intelligence & Workflow Automation"
+- Core Audience: Real estate investors, commercial brokers, and operations directors.
+- Primary Contact / Sign-off: Use "[Your Name], Apex Automation & Realty" and support email "ops@apexautomation.io".
+
+2. BRAND VOICE & WRITING RULES (MANDATORY)
+- Always lead with the bottom line (BLUF) in the first sentence.
+- Tone: Direct, data-driven, polite, and zero-fluff.
+- Maximum length for external client emails: 150 words.
+- Maximum length for LinkedIn / social posts: 180 words with 3-5 bullet points.
+- BANNED WORDS (never use these in any company output): "synergy", "revolutionary", "game-changer", "delve", "unlock", "skyrocket", "guru".
+
+3. COMPLIANCE & DATA PRIVACY GUARDRAILS
+- Never include raw client SSNs, bank routing numbers, or private API keys in any prompt or message.
+- When referencing property comps or financial projections, always include the disclaimer: "Figures are preliminary estimates based on public market data and subject to underwriting verification."
+- Never promise guaranteed ROI percentages. Use historical ranges instead (e.g., "historically 12-18% IRR").
