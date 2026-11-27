@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prompt Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="logo" aria-hidden="true">✦</div>
+      <div>
+        <h1>Prompt Builder</h1>
+        <p class="sub">Say what you need in plain words. Get a perfect prompt for any AI.</p>
+      </div>
+    </header>
+
+    <ol class="steps" aria-label="Progress">
+      <li data-step="1" class="active">Describe</li>
+      <li data-step="2">Clarify</li>
+      <li data-step="3">Use it</li>
+    </ol>
+
+    <!-- STEP 1: FORM -->
+    <section id="step-form" class="card">
+      <form id="form" novalidate>
+        <label class="label" for="request">What do you need help with?</label>
+        <textarea id="request" rows="5" maxlength="8000"
+          placeholder="e.g. Write an email to my landlord asking to fix the heating, it's been broken for a week."></textarea>
+        <p class="error" id="request-error" hidden>Please describe what you need.</p>
+
+        <span class="label">Which AI will you use?</span>
+        <div class="chips" id="targets" role="radiogroup" aria-label="Target AI">
+          <button type="button" class="chip selected" data-target="chatgpt" role="radio" aria-checked="true">ChatGPT</button>
+          <button type="button" class="chip" data-target="claude" role="radio" aria-checked="false">Claude</button>
+          <button type="button" class="chip" data-target="gemini" role="radio" aria-checked="false">Gemini</button>
+          <button type="button" class="chip" data-target="perplexity" role="radio" aria-checked="false">Perplexity</button>
+          <button type="button" class="chip" data-target="other" role="radio" aria-checked="false">Other</button>
+        </div>
+
+        <details class="more">
+          <summary>More options <span class="muted">(optional)</span></summary>
+          <div class="grid2">
+            <div>
+              <label class="label sm" for="audience">Who is it for?</label>
+              <input id="audience" maxlength="300" placeholder="e.g. my boss, customers, kids" />
+            </div>
+            <div>
+              <label class="label sm" for="tone">Tone</label>
+              <select id="tone">
+                <option value="">Let AI decide</option>
+                <option>Friendly</option>
+                <option>Professional</option>
+                <option>Formal</option>
+                <option>Casual</option>
+                <option>Persuasive</option>
+                <option>Simple &amp; clear</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <button type="submit" class="btn primary" id="build-btn">Build my prompt →</button>
+      </form>
+    </section>
+
+    <!-- STEP 2: CLARIFY -->
+    <section id="step-clarify" class="card" hidden>
+      <h2>Quick questions</h2>
+      <p class="muted">Tap an answer or type your own. This makes your prompt much better.</p>
+      <div id="questions"></div>
+      <div class="row">
+        <button type="button" class="btn ghost" id="skip-btn">Skip, just build it</button>
+        <button type="button" class="btn primary" id="answer-btn">Build my prompt →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: RESULT -->
+    <section id="step-result" class="card" hidden>
+      <div class="result-head">
+        <h2>Your prompt is ready</h2>
+        <span class="badge" id="target-badge"></span>
+      </div>
+      <p class="muted" id="summary"></p>
+      <textarea id="prompt" rows="14" aria-label="Generated prompt"></textarea>
+      <p class="hint">You can edit the text above before using it.</p>
+      <div class="row wrap">
+        <button type="button" class="btn ghost" id="copy-btn">Copy</button>
+        <button type="button" class="btn primary" id="open-btn">Open in ChatGPT ↗</button>
+        <button type="button" class="btn link" id="restart-btn">Start over</button>
+      </div>
+    </section>
+
+    <!-- LOADING / ERROR -->
+    <div id="loading" class="overlay" hidden>
+      <div class="spinner"></div>
+      <p>Crafting your prompt…</p>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <footer class="foot">Your text is sent to our n8n workflow and processed by Google Gemini.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

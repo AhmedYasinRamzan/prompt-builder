@@ -1,0 +1,28 @@
+PROMPT BUILDER - WALKTHROUGH & VERIFICATION SUMMARY
+===================================================
+
+DELIVERABLES CREATED (in d:\Automation\Prompt Builder\)
+-------------------------------------------------------
+1. index.html                      - 3-step guided UI (Describe -> Clarify -> Use it)
+2. styles.css                      - Responsive layout, chip selectors, progress bar
+3. app.js                          - Webhook client + 1-click Copy & Open in ChatGPT/Claude/Gemini/Perplexity
+4. prompt-builder.workflow.json    - n8n workflow (Webhook -> Validate -> Gemini 4 Argon -> Parse & Guard -> Respond)
+5. build_workflow.js               - Script to regenerate the n8n workflow JSON
+6. test_code_nodes.js              - Unit test suite for n8n Code nodes (9/9 passing)
+7. verify_e2e.js                   - End-to-end verification across all 4 target AIs (18/18 passing)
+8. README.txt                      - Plain-text setup and usage guide
+
+HOW EACH TARGET AI IS FORMATTED
+-------------------------------
+- ChatGPT    : Markdown headers (## Goal, ## Context, ## Instructions, ## Output format) + pre-filled URL
+- Claude     : XML tags (<goal>, <context>, <instructions>, <output_format>) + pre-filled URL
+- Gemini     : Markdown with context first and main task last + copies to clipboard & opens Gemini
+- Perplexity : Concise research query with timeframe, source types, and citation request + pre-filled URL
+
+LIVE VERIFICATION RESULTS (AGAINST https://n8n-training.365250.xyz/webhook/prompt-builder)
+------------------------------------------------------------------------------------------
+- n8n workflow lHXUieNEbqmUKqbn published & active using gemini-3.5-flash-lite.
+- Live webhook test (Claude target, direct): HTTP 200, XML-tagged prompt returned.
+- Live webhook test (ChatGPT target, vague): HTTP 200, 2 clarifying questions with option chips returned.
+- Full browser UI walkthrough on file:///D:/Automation/Prompt%20Builder/index.html:
+  Step 1 (Describe) -> Step 2 (Quick questions) -> Step 3 (Your prompt is ready) -> Copy button verified with 0 console errors.
